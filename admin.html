@@ -49,6 +49,7 @@
                         <li class="sidebar-item" data-action="admin-tab" data-tab="dash-promos"><span>🎁</span> <span data-key="sbPromos">الخصومات والكوبونات</span></li>
                         <li class="sidebar-item" data-action="admin-tab" data-tab="dash-reviews"><span>⭐</span> <span data-key="sbReviews">مراجعة التقييمات</span></li>
                         <li class="sidebar-item" data-action="admin-tab" data-tab="dash-owners"><span>🔑</span> <span>بوابة الملّاك والطلبات</span></li>
+                        <li class="sidebar-item" data-action="admin-tab" data-tab="dash-growth"><span>💰</span> <span>المحفظة والكاشباك والإحالة</span></li>
                     </ul>
                 </div>
                 <div class="sidebar-footer">
@@ -63,6 +64,36 @@
                         <div class="metric-card"><div class="metric-info"><h4 data-key="statPending">طلبات بانتظار التأكيد</h4><div id="stat-pending-count">0</div></div><div class="metric-icon">⏳</div></div>
                         <div class="metric-card"><div class="metric-info"><h4 data-key="statConfirmed">إجمالي الحجوزات المؤكدة</h4><div id="stat-approved-count">0</div></div><div class="metric-icon">✅</div></div>
                         <div class="metric-card"><div class="metric-info"><h4 data-key="statRevenue">مجموع أرباح العربون</h4><div id="stat-total-revenue">0.0 JOD</div></div><div class="metric-icon">💰</div></div>
+                    </div>
+
+                    
+                    <!-- Phase 5: Advanced Financial Analytics & Charts -->
+                    <div class="admin-box" id="admin-analytics-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:1rem;">
+                            <h3 class="admin-section-title" style="margin:0;font-size:1.15rem;">📈 التقارير المالية المتقدمة وتحليل الأداء</h3>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <select id="analytics-days-filter" class="form-control" style="width:auto;padding:0.4rem 0.8rem;font-size:0.84rem;">
+                                    <option value="30">آخر 30 يوم</option>
+                                    <option value="90">آخر 3 أشهر</option>
+                                    <option value="180" selected>آخر 6 أشهر</option>
+                                    <option value="365">آخر سنة</option>
+                                    <option value="0">كل الوقت</option>
+                                </select>
+                                <button type="button" class="btn-details" id="btn-refresh-analytics" style="margin:0;padding:0.4rem 0.8rem;">🔄 تحديث</button>
+                            </div>
+                        </div>
+                        <div class="metrics-grid" id="analytics-kpis" style="margin-bottom:1.2rem;"></div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+                            <div style="background:#FAFBFB;border:1px solid #EAEAEA;border-radius:12px;padding:1rem;">
+                                <h4 style="color:var(--primary-dark);font-size:0.92rem;margin-bottom:0.8rem;">📊 الإيرادات والعربونات الشهرية</h4>
+                                <div id="analytics-monthly-bars"></div>
+                            </div>
+                            <div style="background:#FAFBFB;border:1px solid #EAEAEA;border-radius:12px;padding:1rem;">
+                                <h4 style="color:var(--primary-dark);font-size:0.92rem;margin-bottom:0.8rem;">🏷️ الأداء حسب القطاع وأفضل المنشآت</h4>
+                                <div id="analytics-cat-breakdown" style="margin-bottom:1rem;"></div>
+                                <div id="analytics-top-facilities"></div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Feature 7: Instant Telegram Bot Notifications for Admin -->
@@ -676,6 +707,85 @@
                     </div>
                 </div>
 
+                <!-- Phase 5: Growth, Wallet, Cashback & Referral Full Admin Control Tab -->
+                <div id="dash-growth" class="admin-tab-page">
+                    <div class="admin-box" style="background:linear-gradient(135deg,#F0FDF4,#F8FFFA);border:1.5px solid #6EE7B7;">
+                        <h3 class="admin-section-title" style="margin-bottom:0.4rem;color:#065F46;">⚙️ التحكم الكامل بنسب الكاشباك والإحالة وظهورها على الموقع</h3>
+                        <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:1rem;">يمكنك تفعيل أو إيقاف أي ميزة، التحكم بظهورها للعملاء في الموقع، أو تغيير النسب والحدود في أي لحظة بضغطة زر:</p>
+                        <form id="admin-growth-config-form">
+                            <div class="form-row" style="background:#fff;border:1px solid #D1FAE5;border-radius:12px;padding:0.9rem;margin-bottom:1rem;">
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;"><input type="checkbox" id="gc-wallet-enabled" style="width:18px;height:18px;"> تفعيل نظام المحفظة والكاشباك</label>
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;"><input type="checkbox" id="gc-show-wallet" style="width:18px;height:18px;"> إظهار صندوق المحفظة في الموقع</label>
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;"><input type="checkbox" id="gc-ref-enabled" style="width:18px;height:18px;"> تفعيل برنامج الإحالة (دعوة الأصدقاء)</label>
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;"><input type="checkbox" id="gc-show-ref" style="width:18px;height:18px;"> إظهار كود الدعوة في التذكرة المؤكدة</label>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group" style="flex:1;">
+                                    <label for="gc-cb-pct">نسبة الكاشباك لكل حجز مؤكد (%)</label>
+                                    <input type="number" step="0.5" min="0" max="50" class="form-control" id="gc-cb-pct" value="3">
+                                </div>
+                                <div class="form-group" style="flex:1;">
+                                    <label for="gc-cb-max">الحد الأقصى للكاشباك بالحجز (JOD)</label>
+                                    <input type="number" step="0.5" min="0" max="500" class="form-control" id="gc-cb-max" value="5">
+                                </div>
+                                <div class="form-group" style="flex:1;">
+                                    <label for="gc-ref-friend">خصم الصديق الجديد (JOD)</label>
+                                    <input type="number" step="0.5" min="0" max="100" class="form-control" id="gc-ref-friend" value="3">
+                                </div>
+                                <div class="form-group" style="flex:1;">
+                                    <label for="gc-ref-reward">مكافأة الداعي عند التأكيد (JOD)</label>
+                                    <input type="number" step="0.5" min="0" max="100" class="form-control" id="gc-ref-reward" value="3">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-action" id="btn-save-growth-cfg" style="width:100%;padding:0.8rem;background:#065F46;">💾 حفظ وتطبيق إعدادات النسب والظهور فوراً</button>
+                        </form>
+                    </div>
+
+                    <div class="admin-box">
+                        <h3 class="admin-section-title" style="margin-bottom:0.4rem;">💳 التحكم الكامل بأرصدة العملاء (إضافة / سحب / تصفير)</h3>
+                        <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:1rem;">أضف رصيداً تعويضياً أو اسحب/صفّر رصيد أي عميل برقم هاتفه مع تسجيل السبب في السجل:</p>
+                        <form id="admin-wallet-adjust-form">
+                            <div class="form-row">
+                                <div class="form-group" style="flex:1.2;">
+                                    <label for="aw-phone">رقم هاتف العميل</label>
+                                    <input type="tel" class="form-control" id="aw-phone" required placeholder="0791234567" style="direction:ltr;">
+                                </div>
+                                <div class="form-group" style="flex:1;">
+                                    <label for="aw-action">نوع العملية</label>
+                                    <select class="form-control" id="aw-action">
+                                        <option value="credit">➕ إضافة رصيد للمحفظة</option>
+                                        <option value="debit">➖ سحب / خصم رصيد من المحفظة</option>
+                                        <option value="set_zero">🗑️ تصفير الرصيد بالكامل</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="flex:0.8;">
+                                    <label for="aw-amount">المبلغ (JOD)</label>
+                                    <input type="number" step="0.5" min="0" max="5000" class="form-control" id="aw-amount" value="5">
+                                </div>
+                                <div class="form-group" style="flex:1.5;">
+                                    <label for="aw-note">سبب التعديل / ملاحظة</label>
+                                    <input type="text" class="form-control" id="aw-note" maxlength="200" placeholder="مثال: تعويض / سحب رصيد غير مستحق">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-action" id="btn-aw-submit" style="width:100%;padding:0.75rem;">✅ تنفيذ التعديل على المحفظة</button>
+                        </form>
+                    </div>
+
+                    <div class="admin-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:0.8rem;">
+                            <h3 class="admin-section-title" style="margin:0;">👥 جميع محافظ العملاء وكود الإحالة</h3>
+                            <input type="text" id="aw-search-input" class="form-control" placeholder="🔍 ابحث برقم الهاتف أو كود REF..." style="max-width:260px;padding:0.45rem 0.8rem;">
+                        </div>
+                        <div class="table-card" style="margin-bottom:0;">
+                            <table class="admin-table">
+                                <thead><tr><th>رقم الهاتف</th><th>كود الإحالة</th><th>الرصيد الحالي</th><th>إجمالي المكتسب / المصروف</th><th>عدد الإحالات</th><th>إجراءات سريعة</th></tr></thead>
+                                <tbody id="admin-wallets-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
             </div>
         </div>
     </div>
@@ -831,6 +941,6 @@
     <!-- Excel & PDF libraries loaded on-demand to save 1.4MB on initial mobile load -->
 
     <script src="/assets/js/common.8f0f75a9b4.js"></script>
-    <script src="/assets/js/admin.b73b0ca481.js"></script>
+    <script src="/assets/js/admin.phase5.js"></script>
 </body>
 </html>
