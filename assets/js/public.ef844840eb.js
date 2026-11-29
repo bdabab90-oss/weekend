@@ -851,7 +851,7 @@
                 }
                 document.getElementById('rev-comment').value = '';
                 showToast('✅ تم نشر تقييمك الموثّق بنجاح! شكراً لمشاركتك.');
-                await loadFromDatabase();
+                await Promise.all([loadFromDatabase(), loadPublicGrowthConfig()]);
                 selectedItem = items.find(i => i.id === selectedItem.id) || selectedItem;
                 renderReviewsList();
                 liveSearch();
@@ -863,16 +863,21 @@
         }
 
 
-        function applyBookingPromoCode() {
+        async function applyBookingPromoCode() {
             const inp = document.getElementById('booking-promo-input');
             const code = inp ? inp.value.toUpperCase().trim() : '';
             if (!code) {
-                showToast('⚠️ يرجى كتابة كود الخصم أولاً');
+                showToast('⚠️ يرجى كتابة كود الخصم أو الإحالة أولاً');
                 return;
             }
             appliedPromoCode = code;
             const clearBtn = document.getElementById('btn-clear-promo');
             if (clearBtn) clearBtn.style.display = 'inline-block';
+            if (code.startsWith('REF-')) {
+                await previewReferralIfNeeded(code);
+            } else {
+                currentReferralPreview = null;
+            }
             updateBookingCalculation();
         }
 
@@ -1009,6 +1014,11 @@
             currentUploadedReceiptBase64 = '';
             isReceiptProcessing = false;
             appliedPromoCode = '';
+            currentReferralPreview = null;
+            currentCustomerWalletBalance = 0;
+            const wCb = document.getElementById('use-wallet-checkbox'); if (wCb) wCb.checked = false;
+            const wWrap = document.getElementById('wallet-use-wrap'); if (wWrap) wWrap.style.display = 'none';
+            applyPublicGrowthVisibility();
             const promoInp = document.getElementById('booking-promo-input');
             if (promoInp) promoInp.value = '';
             const promoClearBtn = document.getElementById('btn-clear-promo');
@@ -1469,7 +1479,14 @@
                 // يُرسل الكود اليدوي فقط إذا قبله السيرفر في آخر معاينة للسعر (حتى لا يُرفض الحجز بسبب كود خاطئ)
                 const manualCode = String(appliedPromoCode || '').toUpperCase();
                 const promoAccepted = manualCode && lastServerQuote && String(lastServerQuote.promo_code || '').toUpperCase() === manualCode;
-                const rpcWithPromo = { ...rpcParams, p_promo_code: promoAccepted ? manualCode : null };
+                const useWalletFlag = Boolean(publicGrowthConfig.wallet_enabled && document.getElementById('use-wallet-checkbox')?.checked && currentCustomerWalletBalance > 0);
+                const refCodeToSend = (manualCode && manualCode.startsWith('REF-') && currentReferralPreview && currentReferralPreview.valid) ? currentReferralPreview.code : null;
+                const rpcWithPromo = {
+                    ...rpcParams,
+                    p_promo_code: refCodeToSend ? null : (promoAccepted ? manualCode : null),
+                    p_use_wallet: useWalletFlag,
+                    p_referral_code: refCodeToSend
+                };
                 let { data: result, error } = await db.rpc('create_booking', rpcWithPromo);
                 if (error && String(error.message || '').includes('create_booking')) {
                     // توافق تلقائي في حال لم يتم تحديث دالة SQL بعد
@@ -1854,6 +1871,7 @@
             renderRandomBusUpsellInTicket(b, fac, venueName, venueLoc);
             updateTicketSplitShareUI(b, venueName, ticketCode);
             renderTicketChangeRequestUI(b);
+            loadAndRenderTicketReferralBox(b, status);
             openModalSafely('ticket-modal');
         }
 
@@ -2310,6 +2328,154 @@
             openModalSafely('compare-modal');
         }
 
+        
+        // =====================================================
+        //  PHASE 5: WALLET, CASHBACK, REFERRAL & REGIONAL SEO (LIVE ADMIN CONTROLLED)
+        // =====================================================
+        let publicGrowthConfig = {
+            wallet_enabled: false,
+            show_wallet_on_site: false,
+            cashback_percent: 3,
+            cashback_max_jod: 5,
+            referral_enabled: false,
+            show_referral_on_site: false,
+            referral_friend_discount_jod: 3,
+            referral_referrer_reward_jod: 3
+        };
+        let currentCustomerWalletBalance = 0;
+        let currentReferralPreview = null;
+
+        async function loadPublicGrowthConfig() {
+            if (!db) return;
+            try {
+                const { data, error } = await db.rpc('get_public_growth_config');
+                if (!error && data && typeof data === 'object') {
+                    publicGrowthConfig = { ...publicGrowthConfig, ...data };
+                    applyPublicGrowthVisibility();
+                }
+            } catch (e) {}
+        }
+
+        function applyPublicGrowthVisibility() {
+            const box = document.getElementById('booking-wallet-box');
+            const hint = document.getElementById('wallet-cashback-hint');
+            const showW = Boolean(publicGrowthConfig.wallet_enabled && publicGrowthConfig.show_wallet_on_site);
+            if (box) box.style.display = showW ? 'block' : 'none';
+            if (hint && showW) {
+                const pct = Number(publicGrowthConfig.cashback_percent || 0);
+                const maxJod = Number(publicGrowthConfig.cashback_max_jod || 0);
+                hint.textContent = pct > 0
+                    ? `✨ ستحصل تلقائياً على كاشباك ${pct}% (بحد أقصى ${maxJod} JOD) في محفظتك فور تأكيد هذا الحجز!`
+                    : '';
+            }
+        }
+
+        async function checkCustomerWalletBalance(silent = false) {
+            if (!db || !publicGrowthConfig.wallet_enabled || !publicGrowthConfig.show_wallet_on_site) return;
+            const phone = normalizePhone(document.getElementById('cust-phone')?.value || '');
+            const statusEl = document.getElementById('wallet-balance-status');
+            const wrapEl = document.getElementById('wallet-use-wrap');
+            const lblEl = document.getElementById('use-wallet-label');
+            const cbEl = document.getElementById('use-wallet-checkbox');
+
+            if (!isValidPhone(phone)) {
+                if (!silent) showToast('⚠️ يرجى كتابة رقم هاتفك أولاً لفحص رصيد المحفظة');
+                return;
+            }
+            if (statusEl) statusEl.textContent = '⏳ جاري فحص رصيد محفظتك...';
+            try {
+                const { data, error } = await db.rpc('get_my_wallet_summary', { p_phone: phone });
+                if (error || !data || !data.ok) {
+                    currentCustomerWalletBalance = 0;
+                    if (wrapEl) wrapEl.style.display = 'none';
+                    if (cbEl) cbEl.checked = false;
+                    if (statusEl) statusEl.textContent = 'لا يوجد رصيد متاح في المحفظة لهذا الرقم حالياً.';
+                    return;
+                }
+                currentCustomerWalletBalance = Number(data.balance || 0);
+                if (currentCustomerWalletBalance > 0) {
+                    if (statusEl) statusEl.textContent = `✅ رصيدك المتاح في المحفظة: ${currentCustomerWalletBalance.toFixed(2)} JOD`;
+                    if (wrapEl) wrapEl.style.display = 'flex';
+                    if (lblEl) lblEl.textContent = `استخدام رصيد محفظتي (${currentCustomerWalletBalance.toFixed(2)} JOD) للخصم من هذا الحجز`;
+                } else {
+                    if (wrapEl) wrapEl.style.display = 'none';
+                    if (cbEl) cbEl.checked = false;
+                    if (statusEl) statusEl.textContent = 'رصيدك الحالي 0.00 JOD — سيضاف الكاشباك تلقائياً لمحفظتك بعد تأكيد حجزك القادم!';
+                }
+                updateBookingCalculation();
+            } catch (e) {}
+        }
+
+        async function previewReferralIfNeeded(code) {
+            const clean = String(code || '').toUpperCase().trim();
+            if (!clean.startsWith('REF-') || !db) {
+                currentReferralPreview = null;
+                return false;
+            }
+            const phone = normalizePhone(document.getElementById('cust-phone')?.value || '');
+            const msgEl = document.getElementById('promo-status-msg');
+            try {
+                const { data, error } = await db.rpc('preview_referral_code', { p_phone: phone || '0790000000', p_code: clean });
+                if (!error && data && data.valid) {
+                    currentReferralPreview = data;
+                    if (msgEl) {
+                        msgEl.style.color = 'var(--success)';
+                        msgEl.textContent = `🎁 تم تفعيل كود الدعوة (${data.code}): خصم فوري ${Number(data.discount || 0).toFixed(2)} JOD لأول حجز لك!`;
+                    }
+                    return true;
+                } else {
+                    currentReferralPreview = null;
+                    if (msgEl) {
+                        msgEl.style.color = 'var(--danger)';
+                        msgEl.textContent = '❌ ' + (data?.error || error?.message || 'كود الإحالة غير صالح');
+                    }
+                    return true;
+                }
+            } catch (e) {
+                currentReferralPreview = null;
+                return true;
+            }
+        }
+
+        async function loadAndRenderTicketReferralBox(b, status) {
+            const box = document.getElementById('ticket-referral-box');
+            if (!box) return;
+            const showRef = Boolean(publicGrowthConfig.referral_enabled && publicGrowthConfig.show_referral_on_site && status === 'confirmed');
+            if (!showRef || !db || !b || !b.phone) {
+                box.style.display = 'none';
+                return;
+            }
+            try {
+                const { data, error } = await db.rpc('get_my_wallet_summary', { p_phone: b.phone });
+                if (error || !data || !data.ok || !data.referral_code) {
+                    box.style.display = 'none';
+                    return;
+                }
+                const refCode = data.referral_code;
+                const friendDisc = Number(publicGrowthConfig.referral_friend_discount_jod || 3);
+                const myRew = Number(publicGrowthConfig.referral_referrer_reward_jod || 3);
+                const descEl = document.getElementById('ticket-ref-desc');
+                const codeEl = document.getElementById('ticket-ref-code-val');
+                const waBtn = document.getElementById('btn-share-ref-wa');
+                const copyBtn = document.getElementById('btn-copy-ref-code');
+
+                if (descEl) descEl.textContent = `أعطِ كودك لأصدقائك: يحصل صديقك على خصم ${friendDisc} JOD في أول حجز، ويُضاف ${myRew} JOD لمحفظتك تلقائياً فور تأكيد حجزه!`;
+                if (codeEl) codeEl.textContent = refCode;
+                if (copyBtn) copyBtn.dataset.code = refCode;
+                if (waBtn) {
+                    const msg = encodeURIComponent(
+                        `🌴 جرّب منصة Weekend لحجز المزارع والشاليهات والملاعب في الأردن!\n` +
+                        `🎁 استخدم كود الدعوة الخاص بي *${refCode}* لتحصل على خصم فوري *${friendDisc} دنانير* على أول حجز لك:\n` +
+                        `${window.location.origin}/`
+                    );
+                    waBtn.href = `https://wa.me/?text=${msg}`;
+                }
+                box.style.display = 'block';
+            } catch (e) {
+                box.style.display = 'none';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             // Setup direct listeners
             document.getElementById('hamburger-btn')?.addEventListener('click', toggleMobileMenu);
@@ -2352,7 +2518,10 @@
             });
             document.getElementById('booking-date-transport')?.addEventListener('change', updateBookingCalculation);
             document.getElementById('btn-apply-promo')?.addEventListener('click', applyBookingPromoCode);
-            document.getElementById('btn-clear-promo')?.addEventListener('click', clearBookingPromoCode);
+            document.getElementById('btn-clear-promo')?.addEventListener('click', () => { currentReferralPreview = null; clearBookingPromoCode(); });
+            document.getElementById('btn-check-wallet')?.addEventListener('click', () => checkCustomerWalletBalance(false));
+            document.getElementById('use-wallet-checkbox')?.addEventListener('change', updateBookingCalculation);
+            document.getElementById('btn-copy-ref-code')?.addEventListener('click', function() { const c = this.dataset.code || ''; if (c && navigator.clipboard) navigator.clipboard.writeText(c).then(() => showToast('📋 تم نسخ كود الدعوة: ' + c)); });
             document.getElementById('track-booking-form')?.addEventListener('submit', handleTrackBookingSubmit);
             document.getElementById('btn-download-ticket-pdf')?.addEventListener('click', downloadTicketPDF);
             document.getElementById('btn-copy-ticket-id')?.addEventListener('click', () => {
@@ -2388,6 +2557,13 @@
                 if (action === 'switch-view') {
                     switchView(el.dataset.view);
                     closeMobileMenu();
+                } else if (action === 'seo-quick-filter') {
+                    const rSel = document.getElementById('search-region');
+                    const cSel = document.getElementById('search-category');
+                    if (rSel) rSel.value = el.dataset.region || '';
+                    if (cSel) cSel.value = el.dataset.category || 'all';
+                    liveSearch();
+                    document.getElementById('items-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 } else if (action === 'filter-category') {
                     filterCategory(el.dataset.category);
                 } else if (action === 'toggle-season') {
