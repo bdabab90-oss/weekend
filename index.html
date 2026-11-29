@@ -432,11 +432,26 @@
                 <div class="promo-input-box">
                     <label for="booking-promo-input" style="font-weight:700;font-size:0.88rem;color:var(--primary-dark);display:block;margin-bottom:0.4rem;">🎁 هل لديك كود خصم (كود أعياد / عرض خاص)؟</label>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <input type="text" class="form-control" id="booking-promo-input" placeholder="أدخل الكود هنا (مثال: EID20)" maxlength="40" style="flex:1;min-width:150px;text-transform:uppercase;font-weight:700;">
+                        <input type="text" class="form-control" id="booking-promo-input" placeholder="كود الخصم أو كود دعوة صديق (مثال: EID20 أو REF-A1B2C3)" maxlength="40" style="flex:1;min-width:150px;text-transform:uppercase;font-weight:700;">
                         <button type="button" class="btn-action" id="btn-apply-promo" style="white-space:nowrap;padding:0 1.2rem;">تطبيق الكود</button>
                         <button type="button" class="btn-details" id="btn-clear-promo" style="display:none;white-space:nowrap;padding:0 0.9rem;margin:0;">إلغاء الكود</button>
                     </div>
                     <small id="promo-status-msg" style="display:block;margin-top:5px;font-size:0.82rem;font-weight:600;"></small>
+                </div>
+
+                
+                <!-- Phase 5: Customer Wallet & Cashback Box (Controlled live from Admin) -->
+                <div id="booking-wallet-box" style="display:none;background:linear-gradient(135deg,#F0FDF4,#ECFDF5);border:1.5px solid #6EE7B7;border-radius:14px;padding:0.9rem 1rem;margin:0.85rem 0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                        <strong style="color:#065F46;font-size:0.88rem;">💰 محفظة الولاء والكاشباك (Weekend Wallet)</strong>
+                        <button type="button" class="copy-chip-btn" id="btn-check-wallet" style="background:#065F46;color:#fff;border-color:#065F46;margin:0;">🔍 فحص رصيدي</button>
+                    </div>
+                    <div id="wallet-cashback-hint" style="font-size:0.8rem;color:#047857;margin-bottom:6px;"></div>
+                    <div id="wallet-balance-status" style="font-size:0.83rem;color:#1A241E;font-weight:600;">أدخل رقم هاتفك أعلاه واضغط «فحص رصيدي» لاستخدام رصيد محفظتك في هذا الحجز.</div>
+                    <label id="wallet-use-wrap" style="display:none;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-weight:700;font-size:0.86rem;color:#065F46;background:#FFFFFF;padding:0.55rem 0.8rem;border-radius:10px;border:1px solid #A7F3D0;">
+                        <input type="checkbox" id="use-wallet-checkbox" style="width:18px;height:18px;accent-color:#065F46;cursor:pointer;">
+                        <span id="use-wallet-label">استخدام رصيد محفظتي للخصم من هذا الحجز</span>
+                    </label>
                 </div>
 
                 <div class="bill-box" id="bill-details"></div>
@@ -514,6 +529,18 @@
                 <div id="ticket-split-summary" style="margin-top:6px;font-size:0.84rem;color:#0D47A1;font-weight:600;"></div>
                 <a id="btn-share-split-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-share" style="margin-top:8px;width:100%;justify-content:center;text-decoration:none;font-size:0.84rem;">💬 أرسل حصة كل شخص على قروب الواتساب</a>
             </details>
+                        <div id="ticket-referral-box" style="display:none;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1.5px solid #F59E0B;border-radius:14px;padding:0.9rem 1rem;margin-top:0.85rem;">
+                <div style="font-size:0.88rem;font-weight:700;color:#92400E;margin-bottom:4px;">🎁 ادعُ صديقك واربح رصيد كاشباك فوري!</div>
+                <div id="ticket-ref-desc" style="font-size:0.82rem;color:#78350F;margin-bottom:8px;"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fff;padding:0.5rem 0.8rem;border-radius:10px;border:1px dashed #F59E0B;margin-bottom:8px;">
+                    <span style="font-size:0.82rem;color:#555;">كود الدعوة الخاص بك:</span>
+                    <strong id="ticket-ref-code-val" style="direction:ltr;font-family:monospace;font-size:1rem;color:#0D2818;">---</strong>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn-details" id="btn-copy-ref-code" style="flex:1;margin:0;border-color:#B45309;color:#92400E;">📋 نسخ الكود</button>
+                    <a id="btn-share-ref-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-share" style="flex:1.4;justify-content:center;text-decoration:none;font-size:0.84rem;">💬 شارك كودك على واتساب</a>
+                </div>
+            </div>
             <div class="change-req-box" id="ticket-change-req-box">
                 <div style="font-size:0.86rem;font-weight:700;color:var(--primary-dark);margin-bottom:6px;">🛠️ هل تحتاج تعديل موعدك أو إلغاء الحجز؟</div>
                 <div id="ticket-change-req-status" style="font-size:0.82rem;color:#E65100;font-weight:600;margin-bottom:6px;display:none;"></div>
@@ -578,6 +605,22 @@
         </div>
     </div>
 
+        <!-- Jordan Regional SEO Quick Filters -->
+    <section aria-label="الوجهات والخدمات الأكثر طلباً في الأردن" style="max-width:1200px;width:100%;margin:1.5rem auto 0;padding:0 1.2rem;">
+        <div style="background:#FFFFFF;border:1px solid #E2EAE5;border-radius:18px;padding:1.2rem 1.4rem;">
+            <h2 style="font-size:1rem;color:var(--primary-dark);margin-bottom:0.7rem;">📍 الوجهات والخدمات الأكثر طلباً في الأردن</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="filter-chip" data-action="seo-quick-filter" data-region="البحر الميت" data-category="farm">مزارع وشاليهات البحر الميت</button>
+                <button type="button" class="filter-chip" data-action="seo-quick-filter" data-region="طريق المطار" data-category="farm">مزارع طريق المطار بمسبح مستور</button>
+                <button type="button" class="filter-chip" data-action="seo-quick-filter" data-region="جرش" data-category="farm">مزارع جرش وعجلون</button>
+                <button type="button" class="filter-chip" data-action="seo-quick-filter" data-region="الأغوار" data-category="farm">استراحات الأغوار والشونة</button>
+                <button type="button" class="filter-chip" data-action="seo-quick-filter" data-region="السلط" data-category="farm">مزارع السلط</button>
+                <button type="button" class="filter-chip" data-action="seo-quick-filter" data-region="عمان" data-category="field">حجز ملاعب خماسية عمّان</button>
+                <button type="button" class="filter-chip" data-action="seo-quick-filter" data-region="" data-category="transport">حجز باصات وحافلات رحلات الأردن</button>
+            </div>
+        </div>
+    </section>
+
     <footer class="footer" id="main-footer">
         <div class="footer-links">
             <button type="button" class="footer-link" data-action="open-terms">الشروط والأحكام وسياسة الاستخدام</button>
@@ -594,6 +637,6 @@
     <!-- Excel & PDF libraries loaded on-demand to save 1.4MB on initial mobile load -->
 
     <script src="/assets/js/common.8f0f75a9b4.js"></script>
-    <script src="/assets/js/public.ef844840eb.js"></script>
+    <script src="/assets/js/public.phase5.js"></script>
 </body>
 </html>
