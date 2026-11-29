@@ -350,7 +350,7 @@
 
                 }
 
-                if (isAdminLoggedIn) { await loadAdminOwnersData(); }
+                if (isAdminLoggedIn) { await Promise.all([loadAdminOwnersData(), loadAdminGrowthData()]); }
                 if (isAdminLoggedIn && !admBookRes.error && admBookRes.data && Array.isArray(admBookRes.data.active)) {
                     const activeRows = admBookRes.data.active;
                     pendingBookings = activeRows.filter(b => b.status === 'pending').map(rowToBooking);
@@ -1413,6 +1413,7 @@
             document.getElementById('stat-total-revenue').textContent  = `${totalRev.toFixed(2)} JOD`;
             renderAdminPromosSection();
             renderAdminOwnersTab();
+            loadAndRenderAdminAnalytics();
             populateQuickBlockFacilitiesDropdown();
             renderTelegramSettingsUI();
             if (document.getElementById('dash-listings')?.classList.contains('active')) {
@@ -1748,8 +1749,9 @@
                 document.getElementById('btn-ao-wa-creds').href = `https://wa.me/${toWhatsAppPhone(phone)}?text=${encodeURIComponent(shareMsg)}`;
                 document.getElementById('ao-share-box').style.display = 'block';
 
-                await loadAdminOwnersData();
+                await Promise.all([loadAdminOwnersData(), loadAdminGrowthData()]);
                 renderAdminOwnersTab();
+            loadAndRenderAdminAnalytics();
                 showToast('✅ تم إنشاء/تحديث حساب المالك بنجاح!');
             } finally { if (btn) btn.disabled = false; }
         }
@@ -1770,7 +1772,7 @@
                 return;
             }
             await loadFromDatabase();
-            await loadAdminOwnersData();
+            await Promise.all([loadAdminOwnersData(), loadAdminGrowthData()]);
             renderAdminPanel();
             showToast(decision === 'approved' ? '✅ تمت الموافقة وتطبيق التعديل على الموقع فوراً!' : 'تم رفض طلب المالك');
         }
@@ -1780,8 +1782,9 @@
             if (!acc || !db) return;
             const { error } = await db.from('facility_owners').update({ active: !acc.active }).eq('id', acc.id);
             if (error) { showToast('❌ تعذر تحديث الحالة'); return; }
-            await loadAdminOwnersData();
+            await Promise.all([loadAdminOwnersData(), loadAdminGrowthData()]);
             renderAdminOwnersTab();
+            loadAndRenderAdminAnalytics();
             showToast(!acc.active ? '▶️ تم تفعيل حساب المالك' : '⏸️ تم إيقاف حساب المالك');
         }
 
@@ -1789,8 +1792,9 @@
             if (!db || !confirm('هل أنت متأكد من حذف حساب دخول هذا المالك؟')) return;
             const { error } = await db.from('facility_owners').delete().eq('id', Number(accId));
             if (error) { showToast('❌ تعذر الحذف'); return; }
-            await loadAdminOwnersData();
+            await Promise.all([loadAdminOwnersData(), loadAdminGrowthData()]);
             renderAdminOwnersTab();
+            loadAndRenderAdminAnalytics();
             showToast('🗑️ تم حذف حساب المالك');
         }
 
@@ -2393,6 +2397,7 @@ ${mapsHref}`
             cancelPromoEdit();
             renderAdminPromosSection();
             renderAdminOwnersTab();
+            loadAndRenderAdminAnalytics();
             
             showToast(editingId ? '✅ تم تحديث العرض / الكود بنجاح' : '✅ تم إضافة وتفعيل كود الخصم بنجاح');
         }
@@ -2443,6 +2448,7 @@ ${mapsHref}`
             safeSetStorage('wknd_promos_fallback', JSON.stringify(promoCodes));
             renderAdminPromosSection();
             renderAdminOwnersTab();
+            loadAndRenderAdminAnalytics();
             
             showToast(p.active ? `▶️ تم تفعيل الكود (${p.code})` : `⏸️ تم إيقاف الكود (${p.code}) مؤقتاً`);
         }
@@ -2458,6 +2464,7 @@ ${mapsHref}`
             safeSetStorage('wknd_promos_fallback', JSON.stringify(promoCodes));
             renderAdminPromosSection();
             renderAdminOwnersTab();
+            loadAndRenderAdminAnalytics();
             
             showToast('🗑️ تم حذف كود الخصم');
         }
@@ -3192,6 +3199,185 @@ ${mapsHref}`
         // =====================================================
         // معالجة تلقائية لأي صورة معطلة (Broken Image Fallback) لضمان عدم ظهور أيقونة صورة مكسورة أبداً
         
+        
+        // =====================================================
+        //  PHASE 5: ADMIN GROWTH CONTROLS (WALLET, CASHBACK, REFERRAL) & FINANCIAL ANALYTICS
+        // =====================================================
+        let adminWalletsList = [];
+        let adminGrowthCfg = null;
+
+        async function loadAdminGrowthData() {
+            if (!db || !isAdminLoggedIn) return;
+            try {
+                const [cfgRes, walRes] = await Promise.all([
+                    db.rpc('get_public_growth_config'),
+                    db.from('customer_wallets').select('*').order('balance', { ascending: false }).limit(200)
+                ]);
+                if (!cfgRes.error && cfgRes.data) {
+                    adminGrowthCfg = cfgRes.data;
+                    renderAdminGrowthConfigForm();
+                }
+                adminWalletsList = (!walRes.error && Array.isArray(walRes.data)) ? walRes.data : [];
+                renderAdminWalletsTable();
+            } catch (e) {}
+        }
+
+        function renderAdminGrowthConfigForm() {
+            if (!adminGrowthCfg) return;
+            const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? 0; };
+            setChk('gc-wallet-enabled', adminGrowthCfg.wallet_enabled);
+            setChk('gc-show-wallet', adminGrowthCfg.show_wallet_on_site);
+            setChk('gc-ref-enabled', adminGrowthCfg.referral_enabled);
+            setChk('gc-show-ref', adminGrowthCfg.show_referral_on_site);
+            setVal('gc-cb-pct', adminGrowthCfg.cashback_percent);
+            setVal('gc-cb-max', adminGrowthCfg.cashback_max_jod);
+            setVal('gc-ref-friend', adminGrowthCfg.referral_friend_discount_jod);
+            setVal('gc-ref-reward', adminGrowthCfg.referral_referrer_reward_jod);
+        }
+
+        async function saveAdminGrowthConfig(e) {
+            e.preventDefault();
+            if (!db || !isAdminLoggedIn) return;
+            const cfg = {
+                wallet_enabled: Boolean(document.getElementById('gc-wallet-enabled')?.checked),
+                show_wallet_on_site: Boolean(document.getElementById('gc-show-wallet')?.checked),
+                referral_enabled: Boolean(document.getElementById('gc-ref-enabled')?.checked),
+                show_referral_on_site: Boolean(document.getElementById('gc-show-ref')?.checked),
+                cashback_percent: parseFloat(document.getElementById('gc-cb-pct')?.value) || 0,
+                cashback_max_jod: parseFloat(document.getElementById('gc-cb-max')?.value) || 0,
+                referral_friend_discount_jod: parseFloat(document.getElementById('gc-ref-friend')?.value) || 0,
+                referral_referrer_reward_jod: parseFloat(document.getElementById('gc-ref-reward')?.value) || 0
+            };
+            const btn = document.getElementById('btn-save-growth-cfg');
+            if (btn) btn.disabled = true;
+            try {
+                const { data, error } = await db.rpc('admin_save_growth_config', { p_config: cfg });
+                if (error) { showToast('❌ ' + error.message); return; }
+                adminGrowthCfg = data?.config || cfg;
+                showToast('✅ تم حفظ وتطبيق إعدادات النسب والظهور على الموقع فوراً!');
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        function renderAdminWalletsTable() {
+            const tbody = document.getElementById('admin-wallets-table');
+            if (!tbody) return;
+            const q = (document.getElementById('aw-search-input')?.value || '').trim().toLowerCase();
+            const list = adminWalletsList.filter(w => !q || String(w.phone_display || '').toLowerCase().includes(q) || String(w.referral_code || '').toLowerCase().includes(q));
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.5rem;">لا توجد محافظ عملاء مسجلة بعد</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(w => `<tr>
+                <td style="direction:ltr;text-align:right;font-weight:700;">${escapeHtml(w.phone_display)}</td>
+                <td style="direction:ltr;text-align:right;font-family:monospace;font-weight:700;color:#92400E;">${escapeHtml(w.referral_code)}</td>
+                <td><strong style="color:#065F46;font-size:0.95rem;">${Number(w.balance || 0).toFixed(2)} JOD</strong></td>
+                <td><small>مكتسب: ${Number(w.total_earned || 0).toFixed(2)} | مصروف: ${Number(w.total_spent || 0).toFixed(2)}</small></td>
+                <td>${Number(w.referrals_count || 0)}</td>
+                <td>
+                    <div class="action-menu-inline">
+                        <button type="button" class="copy-chip-btn" style="background:#E8F5E9;border-color:#2E7D32;color:#1B5E20;" data-action="quick-wallet-adj" data-mode="credit" data-phone="${escapeHtml(w.phone_display)}">➕ إضافة</button>
+                        <button type="button" class="copy-chip-btn" style="background:#FFF3E0;border-color:#E65100;color:#E65100;" data-action="quick-wallet-adj" data-mode="debit" data-phone="${escapeHtml(w.phone_display)}">➖ سحب</button>
+                        <button type="button" class="copy-chip-btn" style="background:#FFEBEE;border-color:#D32F2F;color:#B71C1C;" data-action="quick-wallet-adj" data-mode="set_zero" data-phone="${escapeHtml(w.phone_display)}">🗑️ تصفير</button>
+                    </div>
+                </td>
+            </tr>`).join('');
+        }
+
+        async function handleAdminWalletAdjustSubmit(e) {
+            e.preventDefault();
+            if (!db || !isAdminLoggedIn) return;
+            const phone = normalizePhone(document.getElementById('aw-phone')?.value || '');
+            const act = document.getElementById('aw-action')?.value || 'credit';
+            const amt = parseFloat(document.getElementById('aw-amount')?.value) || 0;
+            const note = (document.getElementById('aw-note')?.value || '').trim();
+            if (!isValidPhone(phone)) { showToast('⚠️ رقم الهاتف غير صحيح'); return; }
+            const btn = document.getElementById('btn-aw-submit');
+            if (btn) btn.disabled = true;
+            try {
+                const { data, error } = await db.rpc('admin_adjust_wallet', { p_phone: phone, p_amount: amt, p_action: act, p_note: note || null });
+                if (error) { showToast('❌ ' + error.message); return; }
+                document.getElementById('aw-note').value = '';
+                await loadAdminGrowthData();
+                showToast(`✅ تم تحديث المحفظة — الرصيد الجديد: ${Number(data?.balance || 0).toFixed(2)} JOD`);
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        async function quickWalletAdjust(phone, mode) {
+            if (!db || !isAdminLoggedIn) return;
+            let amt = 0;
+            if (mode === 'set_zero') {
+                if (!confirm(`هل أنت متأكد من تصفير رصيد المحفظة للرقم ${phone} بالكامل؟`)) return;
+            } else {
+                const label = mode === 'credit' ? 'المبلغ المراد إضافته (JOD)' : 'المبلغ المراد سحبه/خصمه (JOD)';
+                const raw = prompt(`${label} للرقم ${phone}:`, '5');
+                if (raw === null) return;
+                amt = parseFloat(raw);
+                if (!Number.isFinite(amt) || amt <= 0) { showToast('⚠️ يرجى إدخال مبلغ صحيح أكبر من صفر'); return; }
+            }
+            const note = prompt('ملاحظة / سبب التعديل (اختياري):', mode === 'debit' ? 'سحب إداري' : (mode === 'set_zero' ? 'تصفير إداري' : 'رصيد إضافي')) || '';
+            const { data, error } = await db.rpc('admin_adjust_wallet', { p_phone: phone, p_amount: amt, p_action: mode, p_note: note });
+            if (error) { showToast('❌ ' + error.message); return; }
+            await loadAdminGrowthData();
+            showToast(`✅ تم التعديل — الرصيد الجديد: ${Number(data?.balance || 0).toFixed(2)} JOD`);
+        }
+
+        async function loadAndRenderAdminAnalytics() {
+            if (!db || !isAdminLoggedIn) return;
+            const days = parseInt(document.getElementById('analytics-days-filter')?.value, 10);
+            const kpisEl = document.getElementById('analytics-kpis');
+            const barsEl = document.getElementById('analytics-monthly-bars');
+            const catEl  = document.getElementById('analytics-cat-breakdown');
+            const topEl  = document.getElementById('analytics-top-facilities');
+            if (!kpisEl) return;
+            try {
+                const { data, error } = await db.rpc('admin_get_growth_analytics', { p_days: Number.isFinite(days) ? days : 180 });
+                if (error || !data) return;
+                const s = data.summary || {};
+                const w = data.wallets || {};
+                const totalAll = Number(s.total_bookings || 0);
+                const confCnt = Number(s.confirmed_count || 0);
+                const convRate = totalAll > 0 ? Math.round((confCnt / totalAll) * 100) : 0;
+
+                kpisEl.innerHTML = `
+                    <div class="metric-card"><div class="metric-info"><h4>إجمالي مبيعات الحجوزات المؤكدة</h4><div>${Number(s.confirmed_total_jod || 0).toFixed(0)} JOD</div></div><div class="metric-icon">💵</div></div>
+                    <div class="metric-card"><div class="metric-info"><h4>نسبة التأكيد مقابل الإلغاء</h4><div>${convRate}%</div></div><div class="metric-icon">🎯</div></div>
+                    <div class="metric-card"><div class="metric-info"><h4>رصيد المحافظ النشط حالياً</h4><div>${Number(w.total_active_balance || 0).toFixed(2)} JOD</div></div><div class="metric-icon">💰</div></div>
+                    <div class="metric-card"><div class="metric-info"><h4>حجوزات الإحالة المؤكدة</h4><div>${Number(s.referral_bookings || 0)}</div></div><div class="metric-icon">🎁</div></div>`;
+
+                const monthly = Array.isArray(data.monthly) ? data.monthly : [];
+                if (!monthly.length) {
+                    barsEl.innerHTML = '<p style="font-size:0.84rem;color:var(--text-muted);">لا توجد بيانات شهرية مؤكدة في هذه الفترة.</p>';
+                } else {
+                    const maxVal = Math.max(...monthly.map(m => Number(m.total_jod || 0)), 1);
+                    barsEl.innerHTML = monthly.map(m => {
+                        const pct = Math.max(6, Math.round((Number(m.total_jod || 0) / maxVal) * 100));
+                        return `<div style="margin-bottom:8px;">
+                            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:3px;">
+                                <strong>${escapeHtml(m.month)} (${m.cnt} حجز)</strong>
+                                <span>إجمالي ${Number(m.total_jod).toFixed(0)} | عربون ${Number(m.deposit_jod).toFixed(1)} JOD</span>
+                            </div>
+                            <div style="background:#E5ECE8;border-radius:8px;height:10px;overflow:hidden;">
+                                <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#0D2818,#D4A359);"></div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+
+                const catMap = { farm: '🏡 مزارع وشاليهات', field: '⚽ ملاعب رياضية', transport: '🚌 حافلات ونقل' };
+                const cats = Array.isArray(data.by_category) ? data.by_category : [];
+                catEl.innerHTML = cats.length
+                    ? cats.map(c => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #E0E0E0;font-size:0.84rem;"><span>${catMap[c.category] || escapeHtml(c.category)} (${c.cnt})</span><strong>${Number(c.total_jod).toFixed(0)} JOD</strong></div>`).join('')
+                    : '<p style="font-size:0.82rem;color:var(--text-muted);">لا توجد حجوزات مؤكدة بعد.</p>';
+
+                const tops = Array.isArray(data.top_facilities) ? data.top_facilities : [];
+                topEl.innerHTML = tops.length
+                    ? '<div style="font-size:0.82rem;font-weight:700;color:var(--primary-dark);margin-bottom:4px;">🏆 أكثر المنشآت طلباً:</div>' +
+                      tops.map((t, i) => `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.82rem;"><span>${i + 1}. ${escapeHtml(t.name)} (${t.cnt})</span><strong style="color:#065F46;">${Number(t.total_jod).toFixed(0)} JOD</strong></div>`).join('')
+                    : '';
+            } catch (e) {}
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             // Setup direct listeners
             document.getElementById('logout-admin-btn')?.addEventListener('click', logoutAdmin);
@@ -3224,6 +3410,11 @@ ${mapsHref}`
             document.getElementById('quick-block-form')?.addEventListener('submit', submitQuickBlockForm);
             document.getElementById('edit-booking-form')?.addEventListener('submit', saveAdminBookingEdit);
             document.getElementById('admin-create-owner-form')?.addEventListener('submit', handleAdminCreateOwnerSubmit);
+            document.getElementById('admin-growth-config-form')?.addEventListener('submit', saveAdminGrowthConfig);
+            document.getElementById('admin-wallet-adjust-form')?.addEventListener('submit', handleAdminWalletAdjustSubmit);
+            document.getElementById('aw-search-input')?.addEventListener('input', renderAdminWalletsTable);
+            document.getElementById('analytics-days-filter')?.addEventListener('change', loadAndRenderAdminAnalytics);
+            document.getElementById('btn-refresh-analytics')?.addEventListener('click', loadAndRenderAdminAnalytics);
             document.getElementById('btn-ao-gen-pin')?.addEventListener('click', () => { document.getElementById('ao-pin').value = String(Math.floor(100000 + Math.random() * 900000)); });
             document.getElementById('btn-ao-copy-creds')?.addEventListener('click', () => { const t = document.getElementById('ao-share-text')?.textContent || ''; if (t && navigator.clipboard) navigator.clipboard.writeText(t).then(() => showToast('📋 تم نسخ بيانات الدخول!')); });
             document.getElementById('ao-facility')?.addEventListener('change', function() { const f = items.find(i => String(i.id) === this.value); if (f && f.ownerPhone && document.getElementById('ao-phone')) document.getElementById('ao-phone').value = f.ownerPhone; });
@@ -3305,6 +3496,8 @@ ${mapsHref}`
                     resolveAdminOwnerRequest(Number(el.dataset.id), el.dataset.decision);
                 } else if (action === 'toggle-owner-acc') {
                     toggleAdminOwnerAccount(Number(el.dataset.id));
+                } else if (action === 'quick-wallet-adj') {
+                    quickWalletAdjust(el.dataset.phone, el.dataset.mode);
                 } else if (action === 'delete-owner-acc') {
                     deleteAdminOwnerAccount(Number(el.dataset.id));
                 } else if (action === 'edit-booking') {
