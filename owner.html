@@ -129,6 +129,14 @@
             .modal { padding: 0.6rem; }
             .modal-content { margin: 0.8rem auto; padding: 1.25rem 1rem; border-radius: 18px; }
         }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0.6rem 0.75rem !important; flex-wrap: nowrap !important; justify-content: space-between !important; gap: 6px !important; }
+            .brand { font-size: 0.9rem !important; gap: 6px !important; min-width: 0; overflow: hidden; }
+            .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .nav-actions { flex-wrap: nowrap !important; gap: 5px !important; flex-shrink: 0 !important; }
+            .nav-actions .btn { padding: 0.36rem 0.58rem !important; font-size: 0.74rem !important; min-height: 34px !important; border-radius: 8px !important; }
+        }
     </style>
 </head>
 <body>
@@ -137,9 +145,9 @@
             <img src="/assets/img/logo.v2.svg" alt="Weekend" style="height:30px;width:30px;display:block;"><span>بوابة ملّاك WEEKEND</span>
         </a>
         <div class="nav-actions">
-            <button type="button" class="btn btn-gold" id="btn-owner-install-pwa">📲 تثبيت التطبيق</button>
-            <a href="/" class="btn btn-outline">الموقع العام</a>
-            <button type="button" class="btn btn-gold" id="btn-owner-logout" style="display:none;">تسجيل الخروج</button>
+            <button type="button" class="btn btn-gold" id="btn-owner-install-pwa">📲 تثبيت</button>
+            <a href="/" class="btn btn-outline">🏠 الموقع</a>
+            <button type="button" class="btn btn-gold" id="btn-owner-logout" style="display:none;">🚪 خروج</button>
         </div>
     </nav>
 
