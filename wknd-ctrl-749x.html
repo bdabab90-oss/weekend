@@ -801,7 +801,12 @@
                                 <h3 class="admin-section-title" style="margin:0;color:#065F46;">📞 متابعة الزبائن وأخذ الفيدباك (خاص بالإدارة فقط)</h3>
                                 <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">يظهر هنا تلقائياً كل زبون له حجز مؤكّد؛ تواصل معه وسجّل الفيدباك وحالة المكالمة (تُحفظ تلقائياً في تقرير الشهر PDF).</p>
                             </div>
-                            <button type="button" class="copy-chip-btn" id="btn-refresh-feedback" style="margin:0;padding:6px 12px;">🔄 تحديث القائمة</button>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                                <button type="button" class="copy-chip-btn" id="btn-refresh-feedback" style="margin:0;padding:6px 10px;">🔄 تحديث</button>
+                                <button type="button" class="copy-chip-btn" data-action="purge-fb-scope" data-scope="today" style="margin:0;padding:6px 10px;background:#FFF3E0;border-color:#E65100;color:#E65100;">🗑️ حذف اليوم</button>
+                                <button type="button" class="copy-chip-btn" data-action="purge-fb-scope" data-scope="week" style="margin:0;padding:6px 10px;background:#FFEBEE;border-color:#D32F2F;color:#B71C1C;">🗑️ حذف الأسبوع</button>
+                                <button type="button" class="copy-chip-btn" data-action="purge-fb-scope" data-scope="month" style="margin:0;padding:6px 10px;background:#B71C1C;border-color:#B71C1C;color:#FFFFFF;">🗑️ حذف الشهر</button>
+                            </div>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:1rem;">
                             <input type="text" class="form-control" id="fb-search-input" placeholder="🔍 ابحث باسم الزبون أو رقم الهاتف أو المنشأة..." style="max-width:300px;padding:0.5rem 0.8rem;">
@@ -830,43 +835,116 @@
                     </div>
                 </div>
 
-                <!-- Phase 9: Monthly Audit Report (Password-Protected PDF) & Blocked Devices -->
+                <!-- Phase 10: Password-Locked Security Vault & Data Lifecycle Center -->
                 <div id="dash-audit" class="admin-tab-page">
-                    <div class="admin-box" style="background:linear-gradient(135deg,#FFF9EF,#FFFDF9);border:1.5px solid var(--accent-gold);">
-                        <h3 class="admin-section-title" style="margin-bottom:0.4rem;">📑 التقرير الشهري الشامل (PDF محمي بكلمة مرور)</h3>
-                        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.6;">
-                            يشمل كل شيء عن الشهر المختار: <strong>الملخص المالي والوارد</strong>، <strong>جميع تصرفات الأدمن والملّاك</strong>، <strong>تغييرات الأسعار</strong>، <strong>جميع المحذوفات (بما فيها التقييمات المحذوفة)</strong>، و<strong>سجل متابعة الفيدباك مع الزبائن</strong>. يبدأ كل شهر جديد بسجل مستقل تلقائياً مع حفظ الأشهر السابقة.
+                    <!-- LOCKED GATE (Visible by default — hides PDF, Cleanup & Unblock until verified) -->
+                    <div id="audit-vault-locked" class="admin-box" style="max-width:480px;margin:1.5rem auto;text-align:center;background:linear-gradient(135deg,#0D2818,#163E26);color:#FBF8F3;border:2px solid var(--accent-gold);padding:2rem 1.5rem;">
+                        <div style="font-size:2.4rem;margin-bottom:0.5rem;">🔐</div>
+                        <h3 style="color:var(--accent-gold);margin-bottom:0.4rem;font-size:1.25rem;">خزنة السجل الشهري والأمان</h3>
+                        <p style="font-size:0.85rem;color:#D1DDD5;margin-bottom:1.2rem;line-height:1.6;">
+                            هذا القسم مقفل بالكامل بكلمة مرور إضافية لحماية التقارير الشهرية وأدوات الحذف وقائمة الأجهزة المحظورة. لديك <strong>3 محاولات فقط</strong> قبل حظر الجهاز تلقائياً.
                         </p>
-                        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
-                            <div class="form-group" style="margin:0;min-width:190px;">
-                                <label for="audit-month-picker">اختر الشهر المطلوب</label>
-                                <input type="month" class="form-control" id="audit-month-picker">
+                        <form id="vault-unlock-form" style="text-align:right;">
+                            <div class="form-group">
+                                <label for="vault-pass-input" style="color:var(--accent-gold);">كلمة مرور الخزنة</label>
+                                <input type="password" class="form-control" id="vault-pass-input" required autocomplete="off" placeholder="أدخل كلمة المرور السرية للخزنة">
                             </div>
-                            <button type="button" class="btn-action" id="btn-open-pdf-pass-modal" style="background:var(--primary-dark);color:var(--accent-gold);padding:0.7rem 1.3rem;font-weight:700;">📄 تحميل تقرير الشهر PDF (محمي)</button>
-                        </div>
+                            <div id="vault-unlock-error" style="display:none;color:#FFCDD2;background:rgba(198,40,40,0.35);border:1px solid #EF9A9A;border-radius:10px;padding:0.6rem 0.85rem;font-size:0.84rem;font-weight:600;margin-bottom:0.85rem;"></div>
+                            <button type="submit" class="btn-action" id="btn-vault-unlock" style="width:100%;background:var(--accent-gold);color:var(--primary-dark);font-weight:700;padding:0.8rem;">🔓 فتح الخزنة</button>
+                        </form>
                     </div>
 
-                    <div class="admin-box" style="border:1.5px solid #FFCDD2;background:#FFFDFD;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.7rem;">
-                            <div>
-                                <h3 class="admin-section-title" style="margin:0;color:#B71C1C;">🛡️ الأجهزة المحظورة (قفل 3 محاولات خاطئة)</h3>
-                                <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">أي جهاز يخطئ 3 مرات في تسجيل دخول الأدمن أو كلمة مرور الـ PDF يُحظر تلقائياً هنا ولا يُفتح إلا بموافقتك.</p>
-                            </div>
-                            <button type="button" class="copy-chip-btn" id="btn-refresh-locks" style="margin:0;padding:6px 12px;">🔄 تحديث القائمة</button>
+                    <!-- UNLOCKED VAULT CONTENT (Hidden until server verifies password) -->
+                    <div id="audit-vault-unlocked" style="display:none;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:1rem;background:#E8F5E9;border:1.5px solid #2E7D32;border-radius:12px;padding:0.7rem 1rem;">
+                            <span style="color:#1B5E20;font-weight:700;font-size:0.88rem;">🔓 الخزنة مفتوحة لهذه الجلسة — جميع العمليات محمية بالتحقق المباشر من السيرفر</span>
+                            <button type="button" class="copy-chip-btn" id="btn-lock-vault-now" style="margin:0;background:#0D2818;color:var(--accent-gold);border-color:#0D2818;padding:5px 12px;">🔒 قفل الخزنة الآن</button>
                         </div>
-                        <div class="table-card" style="margin-bottom:0;">
-                            <table class="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>سبب الحظر</th>
-                                        <th>معرّف الجهاز / IP</th>
-                                        <th>المحاولات</th>
-                                        <th>الحالة والوقت</th>
-                                        <th>الإجراء</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="admin-device-locks-table"></tbody>
-                            </table>
+
+                        <!-- 1) Monthly PDF Report (Includes CliQ Photos!) -->
+                        <div class="admin-box" style="background:linear-gradient(135deg,#FFF9EF,#FFFDF9);border:1.5px solid var(--accent-gold);">
+                            <h3 class="admin-section-title" style="margin-bottom:0.4rem;">📑 التقرير الشهري الشامل (PDF شامل صور وصولات CliQ)</h3>
+                            <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.6;">
+                                يشمل للشهر المختار: <strong>الملخص المالي والوارد</strong>، <strong>متابعة الفيدباك</strong>، <strong>التقييمات المحذوفة</strong>، <strong>جميع المحذوفات</strong>، <strong>تصرفات الأدمن والملّاك</strong>، و<strong>صور وصولات التحويل (CliQ)</strong>.
+                            </p>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+                                <div class="form-group" style="margin:0;min-width:190px;">
+                                    <label for="audit-month-picker">اختر الشهر المطلوب</label>
+                                    <input type="month" class="form-control" id="audit-month-picker">
+                                </div>
+                                <button type="button" class="btn-action" id="btn-download-vault-pdf" style="background:var(--primary-dark);color:var(--accent-gold);padding:0.72rem 1.35rem;font-weight:700;">📄 تحميل التقرير الشهري PDF</button>
+                            </div>
+                        </div>
+
+                        <!-- 2) Storage & Database Cleanup (CliQ Photos Only + Expired/Logs Monthly Purge) -->
+                        <div class="admin-box" style="border:1.5px solid #FFCC80;background:#FFFDF7;">
+                            <h3 class="admin-section-title" style="margin-bottom:0.4rem;color:#BF360C;">🧹 تنظيف المساحة وقاعدة البيانات للشهر المختار (بعد تحميل الـ PDF)</h3>
+                            <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.6;">
+                                أزرار مستقلة وآمنة لتخفيف الضغط عن Supabase — <strong>لا تمسّ أبداً المزارع والملاعب والباصات وصورها ولا الحجوزات المؤكدة ولا أرصدة محافظ العملاء.</strong>
+                            </p>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+                                <div style="background:#FFF8E1;border:1px solid #FFE082;border-radius:12px;padding:1rem;">
+                                    <strong style="color:#7A5200;display:block;margin-bottom:6px;">🖼️ حذف صور وصولات CliQ فقط</strong>
+                                    <p style="font-size:0.8rem;color:#5A6960;margin-bottom:0.8rem;line-height:1.5;">يحذف ملفات صور وصولات التحويل من مخزن <code>cliq-receipts</code> للشهر المختار فقط لتوفير المساحة، ويبقي بيانات الحجوزات والأرقام المالية سليمة.</p>
+                                    <button type="button" class="btn-action" id="btn-purge-month-cliq" style="width:100%;background:#E65100;color:#fff;font-size:0.84rem;">🖼️ حذف صور وصولات CliQ للشهر</button>
+                                </div>
+                                <div style="background:#FFEBEE;border:1px solid #FFCDD2;border-radius:12px;padding:1rem;">
+                                    <strong style="color:#B71C1C;display:block;margin-bottom:6px;">🗑️ تنظيف المنتهي وسجلات الشهر</strong>
+                                    <p style="font-size:0.8rem;color:#5A6960;margin-bottom:0.6rem;line-height:1.5;">يحذف فقط: الكوبونات منتهية الصلاحية، طلبات الملّاك المعالَجة، سجل التدقيق (<code>audit_logs</code>) وفيدباك الشهر المختار.</p>
+                                    <label style="display:flex;align-items:center;gap:6px;font-size:0.79rem;color:#B71C1C;font-weight:600;margin-bottom:0.75rem;cursor:pointer;">
+                                        <input type="checkbox" id="chk-purge-rejected-bookings" style="width:16px;height:16px;">
+                                        <span>شمل الحجوزات المرفوضة/المنتهية فقط لهذا الشهر</span>
+                                    </label>
+                                    <button type="button" class="btn-action" id="btn-purge-month-logs" style="width:100%;background:#B71C1C;color:#fff;font-size:0.84rem;">🧹 حذف سجلات ومنتهيات الشهر</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3) Selective Manual Delete (Choose Exact Facility / Promo / Owner / Review) -->
+                        <div class="admin-box" style="border:1.5px solid #CFD8DC;background:#FAFBFB;">
+                            <h3 class="admin-section-title" style="margin-bottom:0.4rem;">🎯 حذف عنصر محدد يدوياً من قاعدة البيانات</h3>
+                            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.9rem;">اختر النوع ثم اختر العنصر بالاسم لحذفه نهائياً من Supabase (يُمنع تلقائياً حذف أي منشأة عليها حجوزات مؤكدة قادمة).</p>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+                                <div class="form-group" style="margin:0;min-width:180px;flex:1;">
+                                    <label for="sel-del-type">نوع العنصر</label>
+                                    <select class="form-control" id="sel-del-type">
+                                        <option value="facility">🏡 منشأة / مزرعة / ملعب / باص</option>
+                                        <option value="promo">🎁 كود خصم</option>
+                                        <option value="owner_account">🔑 حساب مالك منشأة</option>
+                                        <option value="review">⭐ تقييم زائر</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin:0;min-width:220px;flex:2;">
+                                    <label for="sel-del-item">اختر العنصر بالاسم</label>
+                                    <select class="form-control" id="sel-del-item"></select>
+                                </div>
+                                <button type="button" class="btn-action" id="btn-selective-delete" style="background:#C62828;color:#fff;padding:0.7rem 1.2rem;">🗑️ حذف العنصر المحدد</button>
+                            </div>
+                        </div>
+
+                        <!-- 4) Blocked Devices Table (ONLY visible after unlocking vault!) -->
+                        <div class="admin-box" style="border:1.5px solid #FFCDD2;background:#FFFDFD;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.7rem;">
+                                <div>
+                                    <h3 class="admin-section-title" style="margin:0;color:#B71C1C;">🛡️ الأجهزة المحظورة (قفل 3 محاولات خاطئة)</h3>
+                                    <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">أي جهاز أخطأ 3 مرات في دخول الأدمن أو كلمة مرور الخزنة يظهر هنا فقط بعد فتحك للخزنة.</p>
+                                </div>
+                                <button type="button" class="copy-chip-btn" id="btn-refresh-locks" style="margin:0;padding:6px 12px;">🔄 تحديث القائمة</button>
+                            </div>
+                            <div class="table-card" style="margin-bottom:0;">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>سبب الحظر</th>
+                                            <th>معرّف الجهاز / IP</th>
+                                            <th>المحاولات</th>
+                                            <th>الحالة والوقت</th>
+                                            <th>الإجراء</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-device-locks-table"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1054,6 +1132,6 @@
     <!-- Excel & PDF libraries loaded on-demand to save 1.4MB on initial mobile load -->
 
     <script src="/assets/js/common.8f0f75a9b4.js"></script>
-    <script src="/assets/js/admin.phase9.js"></script>
+    <script src="/assets/js/admin.phase10.js"></script>
 </body>
 </html>
