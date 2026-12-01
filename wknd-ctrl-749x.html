@@ -51,6 +51,8 @@
                         <li class="sidebar-item" data-action="admin-tab" data-tab="dash-reviews"><span>⭐</span> <span data-key="sbReviews">مراجعة التقييمات</span></li>
                         <li class="sidebar-item" data-action="admin-tab" data-tab="dash-owners"><span>🔑</span> <span>بوابة الملّاك والطلبات</span></li>
                         <li class="sidebar-item" data-action="admin-tab" data-tab="dash-growth"><span>💰</span> <span>المحفظة والكاشباك والإحالة</span></li>
+                        <li class="sidebar-item" data-action="admin-tab" data-tab="dash-feedback"><span>📞</span> <span>متابعة الفيدباك</span></li>
+                        <li class="sidebar-item" data-action="admin-tab" data-tab="dash-audit"><span>📑</span> <span>السجل الشهري والأمان</span></li>
                     </ul>
                 </div>
                 <div class="sidebar-footer">
@@ -650,7 +652,10 @@
                 <!-- Owner Portal & Approvals Tab -->
                 <div id="dash-owners" class="admin-tab-page">
                     <div class="admin-box" style="background:linear-gradient(135deg,#FFF9EF,#FFFDF9);border:1.5px solid var(--accent-gold);">
-                        <h3 class="admin-section-title" style="margin-bottom:0.4rem;">📬 طلبات تعديل وقفل المواعيد من الملّاك (بانتظار موافقتك)</h3>
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.4rem;">
+                            <h3 class="admin-section-title" style="margin:0;">📬 طلبات تعديل وقفل المواعيد من الملّاك</h3>
+                            <button type="button" class="copy-chip-btn" id="btn-clear-processed-owner-reqs" style="background:#FFEBEE;border-color:#D32F2F;color:#B71C1C;margin:0;padding:5px 11px;">🧹 حذف جميع الطلبات المُعالَجة</button>
+                        </div>
                         <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:1rem;">لا يُنشر أي تعديل سعر أو صورة أو قفل موعد من المالك على الموقع إلا بعد ضغطك على «موافقة وتطبيق» من هنا:</p>
                         <div class="table-card" style="margin-bottom:0;">
                             <table class="admin-table">
@@ -787,11 +792,104 @@
                 </div>
 
 
+            
+                <!-- Phase 9: Customer Feedback Follow-Up CRM (Admin Only) -->
+                <div id="dash-feedback" class="admin-tab-page">
+                    <div class="admin-box" style="background:linear-gradient(135deg,#F0FDF4,#F8FFFA);border:1.5px solid #86EFAC;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:0.8rem;">
+                            <div>
+                                <h3 class="admin-section-title" style="margin:0;color:#065F46;">📞 متابعة الزبائن وأخذ الفيدباك (خاص بالإدارة فقط)</h3>
+                                <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">يظهر هنا تلقائياً كل زبون له حجز مؤكّد؛ تواصل معه وسجّل الفيدباك وحالة المكالمة (تُحفظ تلقائياً في تقرير الشهر PDF).</p>
+                            </div>
+                            <button type="button" class="copy-chip-btn" id="btn-refresh-feedback" style="margin:0;padding:6px 12px;">🔄 تحديث القائمة</button>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:1rem;">
+                            <input type="text" class="form-control" id="fb-search-input" placeholder="🔍 ابحث باسم الزبون أو رقم الهاتف أو المنشأة..." style="max-width:300px;padding:0.5rem 0.8rem;">
+                            <select class="form-control" id="fb-status-filter" style="max-width:210px;padding:0.5rem 0.8rem;">
+                                <option value="all">📋 جميع الحالات</option>
+                                <option value="pending">⏳ لم يتم التواصل بعد</option>
+                                <option value="contacted">✅ تم التواصل معه</option>
+                                <option value="refused">📵 رفض المكالمة / لم يرد</option>
+                                <option value="no_feedback">🤐 لم يعطِ فيدباك</option>
+                            </select>
+                        </div>
+                        <div class="table-card" style="margin-bottom:0;">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>الزبون والهاتف</th>
+                                        <th>المنشأة والتاريخ</th>
+                                        <th>حالة التواصل</th>
+                                        <th>الفيدباك والملاحظات (يعبّئها الأدمن)</th>
+                                        <th>حفظ سريع</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-feedback-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 9: Monthly Audit Report (Password-Protected PDF) & Blocked Devices -->
+                <div id="dash-audit" class="admin-tab-page">
+                    <div class="admin-box" style="background:linear-gradient(135deg,#FFF9EF,#FFFDF9);border:1.5px solid var(--accent-gold);">
+                        <h3 class="admin-section-title" style="margin-bottom:0.4rem;">📑 التقرير الشهري الشامل (PDF محمي بكلمة مرور)</h3>
+                        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.6;">
+                            يشمل كل شيء عن الشهر المختار: <strong>الملخص المالي والوارد</strong>، <strong>جميع تصرفات الأدمن والملّاك</strong>، <strong>تغييرات الأسعار</strong>، <strong>جميع المحذوفات (بما فيها التقييمات المحذوفة)</strong>، و<strong>سجل متابعة الفيدباك مع الزبائن</strong>. يبدأ كل شهر جديد بسجل مستقل تلقائياً مع حفظ الأشهر السابقة.
+                        </p>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+                            <div class="form-group" style="margin:0;min-width:190px;">
+                                <label for="audit-month-picker">اختر الشهر المطلوب</label>
+                                <input type="month" class="form-control" id="audit-month-picker">
+                            </div>
+                            <button type="button" class="btn-action" id="btn-open-pdf-pass-modal" style="background:var(--primary-dark);color:var(--accent-gold);padding:0.7rem 1.3rem;font-weight:700;">📄 تحميل تقرير الشهر PDF (محمي)</button>
+                        </div>
+                    </div>
+
+                    <div class="admin-box" style="border:1.5px solid #FFCDD2;background:#FFFDFD;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.7rem;">
+                            <div>
+                                <h3 class="admin-section-title" style="margin:0;color:#B71C1C;">🛡️ الأجهزة المحظورة (قفل 3 محاولات خاطئة)</h3>
+                                <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">أي جهاز يخطئ 3 مرات في تسجيل دخول الأدمن أو كلمة مرور الـ PDF يُحظر تلقائياً هنا ولا يُفتح إلا بموافقتك.</p>
+                            </div>
+                            <button type="button" class="copy-chip-btn" id="btn-refresh-locks" style="margin:0;padding:6px 12px;">🔄 تحديث القائمة</button>
+                        </div>
+                        <div class="table-card" style="margin-bottom:0;">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>سبب الحظر</th>
+                                        <th>معرّف الجهاز / IP</th>
+                                        <th>المحاولات</th>
+                                        <th>الحالة والوقت</th>
+                                        <th>الإجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-device-locks-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    
+    <!-- Phase 9: PDF Export Password Prompt Modal -->
+    <div id="pdf-pass-modal" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content" style="max-width:410px;">
+            <button type="button" class="close-modal" data-action="close-modal" data-modal="pdf-pass-modal" aria-label="إغلاق">&times;</button>
+            <h3 style="color:var(--primary-dark);margin-bottom:0.35rem;">🔐 كلمة مرور التقرير الشهري</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;">أدخل كلمة مرور تصدير ملف الـ PDF للشهر (<strong id="pdf-pass-month-label" style="direction:ltr;display:inline-block;"></strong>). لديك 3 محاولات كحد أقصى قبل حظر الجهاز.</p>
+            <form id="pdf-pass-form">
+                <div class="form-group">
+                    <label for="pdf-pass-input">كلمة المرور</label>
+                    <input type="password" class="form-control" id="pdf-pass-input" required autocomplete="off" placeholder="أدخل كلمة مرور الـ PDF">
+                </div>
+                <div id="pdf-pass-error" style="display:none;color:#C62828;background:#FFEBEE;border:1px solid #FFCDD2;border-radius:10px;padding:0.55rem 0.8rem;font-size:0.83rem;font-weight:600;margin-bottom:0.8rem;"></div>
+                <button type="submit" class="btn-action" id="btn-submit-pdf-pass" style="width:100%;padding:0.75rem;">📥 تحقق وحمّل ملف الـ PDF</button>
+            </form>
+        </div>
+    </div>
 
     <!-- Admin Login Modal (Replaces prompt() and keeps admin email private) -->
     <div id="admin-login-modal" class="modal" role="dialog" aria-modal="true">
@@ -807,6 +905,7 @@
                     <label for="admin-pass-input">كلمة المرور</label>
                     <input type="password" class="form-control" id="admin-pass-input" required autocomplete="current-password" placeholder="••••••••">
                 </div>
+                <div id="admin-login-lock-msg" style="display:none;color:#C62828;background:#FFEBEE;border:1px solid #FFCDD2;border-radius:10px;padding:0.6rem 0.8rem;font-size:0.83rem;font-weight:600;margin-bottom:0.8rem;"></div>
                 <button type="submit" class="btn-action" id="admin-login-submit-btn" style="width:100%;padding:0.8rem;">تسجيل الدخول</button>
             </form>
         </div>
@@ -955,6 +1054,6 @@
     <!-- Excel & PDF libraries loaded on-demand to save 1.4MB on initial mobile load -->
 
     <script src="/assets/js/common.8f0f75a9b4.js"></script>
-    <script src="/assets/js/admin.phase8.js"></script>
+    <script src="/assets/js/admin.phase9.js"></script>
 </body>
 </html>
