@@ -874,6 +874,18 @@
                                 </div>
                                 <button type="button" class="btn-action" id="btn-download-vault-pdf" style="background:var(--primary-dark);color:var(--accent-gold);padding:0.72rem 1.35rem;font-weight:700;">📄 تحميل التقرير الشهري PDF</button>
                             </div>
+                            <!-- Phase 10C: Live 0-100% PDF Progress Bar -->
+                            <div id="pdf-progress-box" style="display:none;margin-top:0.9rem;background:#FFFFFF;border:1.5px solid #D0D9D4;border-radius:12px;padding:0.85rem 1rem;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.85rem;font-weight:700;">
+                                    <span id="pdf-progress-label" style="color:var(--primary-dark);">⏳ جاري التجهيز...</span>
+                                    <span id="pdf-progress-pct" style="color:#B27517;direction:ltr;">0%</span>
+                                </div>
+                                <div style="width:100%;height:10px;background:#EAEFED;border-radius:999px;overflow:hidden;">
+                                    <div id="pdf-progress-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#0D2818,#D4A359);border-radius:999px;transition:width 0.3s ease;"></div>
+                                </div>
+                            </div>
+                            <div style="display:none;">
+                            </div>
                         </div>
 
                         <!-- 2) Storage & Database Cleanup (CliQ Photos Only + Expired/Logs Monthly Purge) -->
@@ -1132,6 +1144,6 @@
     <!-- Excel & PDF libraries loaded on-demand to save 1.4MB on initial mobile load -->
 
     <script src="/assets/js/common.8f0f75a9b4.js"></script>
-    <script src="/assets/js/admin.phase10b.js"></script>
+    <script src="/assets/js/admin.phase10c.js"></script>
 </body>
 </html>
