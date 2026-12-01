@@ -78,6 +78,38 @@
         .upload-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
         .toast { position: fixed; bottom: 20px; right: 20px; background: var(--dark); color: white; padding: 0.9rem 1.4rem; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); display: none; z-index: 3000; font-size: 0.88rem; max-width: calc(100vw - 40px); }
         .toast.show { display: block; }
+
+        @media (max-width: 768px) {
+            html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+            .navbar { padding: 0.72rem 0.9rem; flex-wrap: nowrap; gap: 8px; }
+            .brand { font-size: 1rem; white-space: nowrap; }
+            .brand img { height: 28px !important; width: 28px !important; }
+            .nav-actions { gap: 6px; flex-shrink: 0; }
+            .nav-actions .btn { padding: 0.45rem 0.72rem; font-size: 0.78rem; white-space: nowrap; min-height: 38px; }
+            .container { margin: 1rem auto 2.5rem; padding: 0 0.8rem; }
+            .login-wrap { margin: 1.5rem auto; }
+            .card { padding: 1rem 0.9rem; border-radius: 14px; margin-bottom: 1rem; }
+            .form-control { font-size: 16px; padding: 0.7rem 0.85rem; }
+            .form-row { grid-template-columns: 1fr; gap: 10px; }
+            .btn { min-height: 44px; font-size: 0.88rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .stat-box { padding: 0.9rem 0.85rem; }
+            .stat-val { font-size: 1.3rem; }
+            .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; scrollbar-width: none; }
+            .tabs::-webkit-scrollbar { display: none; }
+            .tab-btn { flex: 0 0 auto; white-space: nowrap; min-height: 42px; padding: 0.55rem 0.95rem; font-size: 0.84rem; }
+            .fac-grid { grid-template-columns: 1fr; gap: 12px; }
+            .table-wrap { -webkit-overflow-scrolling: touch; }
+            table { font-size: 0.82rem; }
+            th, td { padding: 0.65rem 0.55rem; }
+            .photo-thumb { width: 80px; height: 64px; }
+            .photo-del { width: 28px; height: 28px; font-size: 0.85rem; }
+            .toast { right: 12px; left: 12px; bottom: 16px; text-align: center; }
+        }
+        @media (max-width: 400px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .brand span { font-size: 0.92rem; }
+        }
     </style>
 </head>
 <body>

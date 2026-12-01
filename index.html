@@ -44,10 +44,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/common.6084fd58e5.css">
-<link rel="stylesheet" href="/assets/css/public.9efc696caa.css">
+    <link rel="stylesheet" href="/assets/css/common.phase7.css">
+<link rel="stylesheet" href="/assets/css/public.phase7.css">
 </head>
-<body>
+<body class="has-mobile-nav">
 
     <nav class="navbar">
         <button type="button" class="logo" id="site-logo" data-action="switch-view" data-view="customer-view"><img src="/assets/img/logo.v2.svg" alt="Weekend" style="height:36px;width:36px;display:block;"><span style="letter-spacing:1.5px;">WEEKEND</span></button>
@@ -642,6 +642,28 @@
         <div id="footer-copyright" style="cursor:default;">جميع الحقوق محفوظة - Weekend Platform 2026 ©</div>
     </footer>
 
+    
+    <!-- Phase 7: Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="التنقل السريع">
+        <button type="button" class="mob-nav-item active" id="mob-nav-home" data-mob-view="customer-view">
+            <span class="mob-ico">🏠</span>
+            <span>الرئيسية</span>
+        </button>
+        <button type="button" class="mob-nav-item" id="mob-nav-fav" data-mob-view="favorites-view">
+            <span class="mob-ico">❤️</span>
+            <span>المفضلة</span>
+            <span class="mob-fav-badge" id="mob-fav-badge">0</span>
+        </button>
+        <button type="button" class="mob-nav-item" id="mob-nav-track">
+            <span class="mob-ico">🔍</span>
+            <span>حجوزاتي</span>
+        </button>
+        <button type="button" class="mob-nav-item" id="mob-nav-support">
+            <span class="mob-ico">💬</span>
+            <span>الدعم</span>
+        </button>
+    </nav>
+
     <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Export & Map Libraries (Pinned Versions + Verified SRI) -->
@@ -649,6 +671,6 @@
     <!-- Excel & PDF libraries loaded on-demand to save 1.4MB on initial mobile load -->
 
     <script src="/assets/js/common.8f0f75a9b4.js"></script>
-    <script src="/assets/js/public.phase6.js"></script>
+    <script src="/assets/js/public.phase7.js"></script>
 </body>
 </html>
