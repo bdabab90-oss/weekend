@@ -1,0 +1,33 @@
+{
+  "name": "Weekend Owners — بوابة ملّاك ويكند",
+  "short_name": "WKND Owner",
+  "description": "بوابة أصحاب المنشآت لإدارة الحجوزات وقفل المواعيد على منصة Weekend",
+  "start_url": "/owner",
+  "scope": "/owner",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0D2818",
+  "theme_color": "#0D2818",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/assets/img/apple-touch-icon.v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-512.v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-maskable-512.v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

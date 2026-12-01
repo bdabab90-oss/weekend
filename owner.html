@@ -7,6 +7,13 @@
     <title>بوابة الملّاك — منصة Weekend الأردن</title>
     <link rel="icon" type="image/png" href="/assets/img/favicon.v2.png">
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.v2.png">
+    <meta name="theme-color" content="#0D2818">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="WKND Owner">
+    <link rel="manifest" href="/manifest-owner.json">
+    <script src="/assets/js/pwa-early.26f9d8cbbb.js"></script>
     <link rel="preconnect" href="https://yeysruiowtjpwyicsukf.supabase.co" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +117,18 @@
             .stats-grid { grid-template-columns: 1fr; }
             .brand span { font-size: 0.92rem; }
         }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2500; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; }
+        .modal.active { display: flex; }
+        .modal-content { background: #fff; border-radius: 20px; padding: 1.6rem 1.4rem; width: 100%; max-width: 440px; position: relative; margin: auto; box-shadow: 0 18px 45px rgba(0,0,0,0.25); }
+        .close-modal { position: absolute; top: 0.9rem; left: 0.9rem; background: #F0F0F0; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        img, video, input, select, textarea, button { max-width: 100%; }
+        @media (max-width: 768px) {
+            .navbar { flex-wrap: wrap !important; }
+            .nav-actions { flex-wrap: wrap; }
+            .modal { padding: 0.6rem; }
+            .modal-content { margin: 0.8rem auto; padding: 1.25rem 1rem; border-radius: 18px; }
+        }
     </style>
 </head>
 <body>
@@ -118,7 +137,8 @@
             <img src="/assets/img/logo.v2.svg" alt="Weekend" style="height:30px;width:30px;display:block;"><span>بوابة ملّاك WEEKEND</span>
         </a>
         <div class="nav-actions">
-            <a href="/" class="btn btn-outline">العودة للموقع العام</a>
+            <button type="button" class="btn btn-gold" id="btn-owner-install-pwa">📲 تثبيت التطبيق</button>
+            <a href="/" class="btn btn-outline">الموقع العام</a>
             <button type="button" class="btn btn-gold" id="btn-owner-logout" style="display:none;">تسجيل الخروج</button>
         </div>
     </nav>
@@ -301,9 +321,22 @@
         </section>
     </main>
 
+    
+    <!-- Phase 8: Owner PWA Install Guide Modal -->
+    <div id="pwa-install-modal" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content" style="text-align:center;">
+            <button type="button" class="close-modal" id="btn-close-owner-pwa-modal" aria-label="إغلاق">&times;</button>
+            <img src="/assets/img/apple-touch-icon.v2.png" alt="Weekend Owners App" style="width:72px;height:72px;border-radius:18px;margin:0 auto 0.8rem;display:block;box-shadow:0 6px 18px rgba(13,40,24,0.2);">
+            <h3 style="color:var(--dark);margin-bottom:0.3rem;">📲 تثبيت تطبيق بوابة الملّاك</h3>
+            <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.1rem;">ثبّت بوابة الملّاك على شاشة هاتفك لتتابع حجوزاتك وتقفل المواعيد بضغطة واحدة:</p>
+            <div id="pwa-install-steps-body" style="text-align:right;background:#F5F9F6;border:1.5px solid #C8E0D0;border-radius:14px;padding:1rem 1.1rem;margin-bottom:1rem;font-size:0.88rem;line-height:1.7;color:var(--ink);"></div>
+            <button type="button" class="btn btn-primary" id="btn-ok-owner-pwa-modal" style="width:100%;padding:0.75rem;">حسناً، فهمت الطريقة</button>
+        </div>
+    </div>
+
     <div id="toast" class="toast"></div>
 
     <script src="/vendor/supabase-js-2.49.1.fcbf015d9a.js" integrity="sha384-tuevtT+97g9yLeuT/m52ejUJbc0hzsN6MPLiQEccySreiGjrcgk2tMBJR7/l6HGM" crossorigin="anonymous"></script>
-    <script src="/assets/js/owner.09c9910cf8.js"></script>
+    <script src="/assets/js/owner.phase8.js"></script>
 </body>
 </html>
