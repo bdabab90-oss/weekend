@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="Weekend">
+  <defs>
+    <clipPath id="topCut">
+      <rect x="0" y="29" width="100" height="71"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(50 52) scale(1.02) translate(-50 -52)">
+    <circle cx="50" cy="21" r="6.3" fill="#D4A359"/>
+    <path clip-path="url(#topCut)"
+          d="M 11.5 22
+             L 27.2 76.2
+             C 29.4 83.6, 36.2 83.6, 38.7 76.2
+             L 46.8 51.6
+             C 48.2 47.4, 51.8 47.4, 53.2 51.6
+             L 61.3 76.2
+             C 63.8 83.6, 70.6 83.6, 72.8 76.2
+             L 88.5 22"
+          fill="none"
+          stroke="#D4A359"
+          stroke-width="9.4"
+          stroke-linecap="butt"
+          stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -13,19 +13,19 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "/assets/img/apple-touch-icon.9f025b777b.png",
+      "src": "/assets/img/apple-touch-icon.v2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/img/icon-512.df40fe0dba.png",
+      "src": "/assets/img/icon-512.v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/img/icon-maskable-512.db90a29c69.png",
+      "src": "/assets/img/icon-maskable-512.v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -9,7 +9,7 @@
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://weekend-three-xi.vercel.app').replace(/\/+$/, '');
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://yeysruiowtjpwyicsukf.supabase.co').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_--ZBMiy0SK8D-IQ4_Ab0hw_XneXxcCJ';
-const FALLBACK_IMG = `${SITE_ORIGIN}/assets/img/og-image.ccd0c2c6ff.jpg`;
+const FALLBACK_IMG = `${SITE_ORIGIN}/assets/img/og-image.v2.jpg`;
 
 function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
